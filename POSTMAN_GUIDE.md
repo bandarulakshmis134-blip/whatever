@@ -196,3 +196,12 @@ Bearer {{authToken}}
 ---
 
 Creator's Platform API is now ready for testing using Postman.
+Conclusion
+
+The Creator's Platform API Postman collection provides a structured and efficient way to test all backend endpoints. Using environment variables such as {{baseURL}} and {{authToken}} makes the requests reusable and easy to manage across different environments.
+
+The collection is organized into logical folders (Health, Auth, Posts), making it simple to follow the correct testing flow. Automated test scripts validate important aspects such as response status codes and the presence of authentication tokens, ensuring the API behaves as expected.
+
+By following the recommended execution order, users can quickly verify that authentication works correctly and that CRUD operations for posts function properly. This setup improves development workflow, reduces manual effort, and ensures consistency in API testing.
+
+Overall, the Postman collection serves as a reliable tool for validating the functionality of the Creator's Platform API and can be easily extended for future features.
