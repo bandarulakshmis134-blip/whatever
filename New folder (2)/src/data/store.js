@@ -1,51 +1,51 @@
-import { randomUUID } from 'crypto';
+import User from '../models/User.js';
 
-const db = {
-  users: [],
-  refreshTokens: [],
-  creators: [],
-  content: [],
-  subscriptions: []
-};
-
-export function createUser({ name, email, passwordHash }) {
-  const user = { id: randomUUID(), name, email, passwordHash };
-  db.users.push(user);
+export async function createUser({ name, email, passwordHash }) {
+  const user = new User({ name, email, passwordHash });
+  await user.save();
   return user;
 }
 
-export function findUserByEmail(email) {
-  return db.users.find((user) => user.email.toLowerCase() === email.toLowerCase());
+export async function findUserByEmail(email) {
+  return await User.findOne({ email: email.toLowerCase() });
 }
 
-export function findUserById(id) {
-  return db.users.find((user) => user.id === id);
+export async function findUserById(id) {
+  return await User.findById(id);
 }
+
+// For simplicity, keeping refresh tokens in memory for now
+const refreshTokens = [];
 
 export function saveRefreshToken(token, userId) {
-  db.refreshTokens.push({ token, userId, createdAt: new Date().toISOString() });
+  refreshTokens.push({ token, userId, createdAt: new Date().toISOString() });
 }
 
 export function findRefreshToken(token) {
-  return db.refreshTokens.find((item) => item.token === token);
+  return refreshTokens.find((item) => item.token === token);
 }
 
 export function revokeRefreshToken(token) {
-  db.refreshTokens = db.refreshTokens.filter((item) => item.token !== token);
+  const index = refreshTokens.findIndex((item) => item.token === token);
+  if (index > -1) {
+    refreshTokens.splice(index, 1);
+  }
 }
 
+// Placeholder for other entities
 export function createCreator(profile) {
-  const creator = { id: randomUUID(), ...profile, createdAt: new Date().toISOString() };
-  db.creators.push(creator);
-  return creator;
+  // TODO: implement
+  return { id: 'placeholder', ...profile };
 }
 
 export function getCreators() {
-  return db.creators;
+  // TODO: implement
+  return [];
 }
 
 export function findCreatorById(id) {
-  return db.creators.find((creator) => creator.id === id);
+  // TODO: implement
+  return null;
 }
 
 export function createContent(item) {

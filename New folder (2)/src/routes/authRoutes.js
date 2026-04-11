@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { createUser, findUserByEmail, saveRefreshToken, findRefreshToken, revokeRefreshToken } from '../data/store.js';
-import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt.js';
+import { signAccessToken, signRefreshToken, verifyRefreshToken, verifyAccessToken } from '../utils/jwt.js';
 
 const router = express.Router();
 
@@ -11,13 +11,13 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'name, email, and password are required' });
   }
 
-  if (findUserByEmail(email)) {
+  if (await findUserByEmail(email)) {
     return res.status(409).json({ error: 'Email already exists' });
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = createUser({ name, email, passwordHash });
-  res.status(201).json({ id: user.id, name: user.name, email: user.email });
+  const user = await createUser({ name, email, passwordHash });
+  res.status(201).json({ id: user._id, name: user.name, email: user.email });
 });
 
 router.post('/login', async (req, res) => {
@@ -26,7 +26,7 @@ router.post('/login', async (req, res) => {
     return res.status(400).json({ error: 'email and password are required' });
   }
 
-  const user = findUserByEmail(email);
+  const user = await findUserByEmail(email);
   if (!user) {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
@@ -36,11 +36,11 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
-  const token = signAccessToken({ sub: user.id, email: user.email });
-  const refreshToken = signRefreshToken({ sub: user.id, email: user.email });
-  saveRefreshToken(refreshToken, user.id);
+  const token = signAccessToken({ sub: user._id, email: user.email });
+  const refreshToken = signRefreshToken({ sub: user._id, email: user.email });
+  saveRefreshToken(refreshToken, user._id);
 
-  res.json({ token, refreshToken, user: { id: user.id, name: user.name, email: user.email } });
+  res.json({ token, refreshToken, user: { id: user._id, name: user.name, email: user.email } });
 });
 
 router.post('/refresh', (req, res) => {
